@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CapCut Studio VN — Trình Dựng Phim &amp; Lồng Tiếng AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="capcut/css/editor.css" />
+</head>
+<body>
+  <!-- =========================================================================
+       1. MÀN HÌNH TRANG CHỦ (HOME LAUNCHER GIỐNG CAPCUT DESKTOP - LAVENDER HỒNG)
+       ========================================================================= -->
+  <div id="home-screen" class="home-screen">
+    <div class="home-window">
+      <!-- Sidebar trái -->
+      <aside class="home-sidebar">
+        <div>
+          <div class="home-brand">
+            <div class="home-brand-icon">✂</div>
+            <div>
+              <div class="home-brand-title">CapCut Studio</div>
+              <div class="home-brand-sub">Lavender Edition</div>
+            </div>
+          </div>
+
+          <nav class="home-nav-list">
+            <button class="home-nav-btn active" data-home-tab="projects">
+              <span>🏠</span>
+              <span>Trang chủ</span>
+              <span id="home-count-badge" class="home-nav-count">0</span>
+            </button>
+            <button class="home-nav-btn" data-home-tab="trash">
+              <span>🗑️</span>
+              <span>Thùng rác</span>
+              <span id="home-trash-badge" class="home-nav-count">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="home-tip-card">
+          <span class="home-tip-badge">✨ Mẹo dựng nhanh</span>
+          <div class="home-tip-text">
+            Nhấn <strong>+ Tạo dự án</strong> để mở bàn dựng trống, hoặc kéo thả video trực tiếp vào đây để bắt đầu ngay.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Nội dung chính bên phải -->
+      <main class="home-main">
+        <!-- Hàng nút lớn Hero giống CapCut Desktop -->
+        <div class="home-hero-row">
+          <button id="btn-home-create" class="home-create-btn">
+            <div class="home-create-plus">+</div>
+            <div>
+              <div class="home-create-label">Tạo dự án</div>
+              <div class="home-create-sub">Mở bàn dựng trống hoàn toàn • Sẵn sàng chỉnh sửa</div>
+            </div>
+          </button>
+
+          <button id="btn-home-ai" class="home-ai-btn">
+            <div class="home-ai-icon">🎙️</div>
+            <div class="home-ai-title">Công cụ tạo video bằng AI</div>
+            <div style="font-size:11px;color:var(--ConstTextInverse3);font-weight:600;">Lồng tiếng &amp; Phụ đề tự động</div>
+          </button>
+        </div>
+
+        <!-- Hàng công cụ nhanh -->
+        <div class="home-quick-row">
+          <button id="btn-quick-import" class="home-quick-card">
+            <div class="home-quick-icon" style="background:linear-gradient(135deg,#ddd6fe,#c4b5fd);">🎬</div>
+            <div>
+              <div class="home-quick-title">Nhập Video / Ảnh</div>
+              <div class="home-quick-desc">Tạo dự án từ tệp trên máy</div>
+            </div>
+          </button>
+
+          <button id="btn-quick-captions" class="home-quick-card">
+            <div class="home-quick-icon" style="background:linear-gradient(135deg,#fbcfe8,#f9a8d4);">💬</div>
+            <div>
+              <div class="home-quick-title">Phụ đề tự động</div>
+              <div class="home-quick-desc">Nhập file .SRT &amp; tạo Karaoke</div>
+            </div>
+          </button>
+
+          <button id="btn-quick-vertical" class="home-quick-card">
+            <div class="home-quick-icon" style="background:linear-gradient(135deg,#e9d5ff,#fbcfe8);">📱</div>
+            <div>
+              <div class="home-quick-title">Video dọc 9:16</div>
+              <div class="home-quick-desc">Chuẩn TikTok / Reels / Shorts</div>
+            </div>
+          </button>
+        </div>
+        <input type="file" id="home-quick-file-input" multiple accept="video/*,audio/*,image/*,.srt,.vtt" style="display:none;" />
+
+        <!-- Danh sách Dự án -->
+        <section class="home-projects-section">
+          <div class="home-projects-header">
+            <div id="home-projects-heading" class="home-projects-title">Dự án (0)</div>
+            <div class="home-projects-actions">
+              <input id="home-search-input" class="home-search-input" type="text" placeholder="🔍 Tìm tên dự án..." />
+              <button id="btn-home-clear-all" class="lv-btn hidden" title="Xóa toàn bộ dự án">🗑️ Xóa tất cả</button>
+            </div>
+          </div>
+
+          <div id="home-projects-container"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. KHÔNG GIAN DỰNG PHIM (EDITOR WORKBENCH)
+       ========================================================================= -->
+  <div id="editor-screen" class="workbench-root hidden">
+    <!-- 2.1 THANH TIÊU ĐỀ TRÊN -->
+    <header class="workbench-layout-header-container">
+      <div class="header-left">
+        <button id="btn-back-home" class="header-badge" title="Quay về Trang chủ quản lý dự án">
+          <span>←</span>
+          <span>Trang chủ</span>
+        </button>
+
+        <div class="capcut-brand" id="editor-brand-home" title="Về Trang chủ CapCut Studio">
+          <div class="capcut-logo-mark">✂</div>
+          <span>CapCut Studio</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <button id="btn-undo" class="lv-btn lv-btn-icon" title="Hoàn tác (Cmd/Ctrl + Z)" disabled>↶</button>
+        <button id="btn-redo" class="lv-btn lv-btn-icon" title="Làm lại" disabled>↷</button>
+        <input
+          id="project-title-input"
+          class="project-title-input"
+          type="text"
+          value="Dự án chưa đặt tên"
+          aria-label="Tên dự án"
+        />
+        <div class="cloud-status" title="Tự động lưu trên trình duyệt">
+          <span class="cloud-dot"></span>
+          <span data-i18n="autosaved">Đã lưu</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-toggle-lang" class="header-badge" title="Đổi ngôn ngữ Tiếng Việt / Tiếng Anh">
+          🇻🇳 Tiếng Việt
+        </button>
+
+        <button id="btn-open-export-modal" class="export-video-btn">
+          <span>⬆</span>
+          <span data-i18n="btn_export">Xuất Video</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2.2 KHÔNG GIAN LÀM VIỆC TRÊN -->
+    <div class="workbench-upper">
+      <!-- Thanh Công Cụ Trái -->
+      <nav class="sider-menu-rail" role="menu" aria-label="Danh mục công cụ CapCut">
+        <button class="sider-menu-item active" data-nav="media" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <circle cx="8.5" cy="9.5" r="1.5" />
+            <path d="M21 15l-5-5L5 20" />
+          </svg>
+          <span data-i18n="nav_media">Đa phương tiện</span>
+        </button>
+
+        <button class="sider-menu-item" data-nav="captions" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <path d="M6 11h4M14 11h4M6 15h8" />
+          </svg>
+          <span data-i18n="nav_captions">Phụ đề</span>
+        </button>
+
+        <button class="sider-menu-item" data-nav="text" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7V4h16v3M9 20h6M12 4v16" />
+          </svg>
+          <span data-i18n="nav_text">Văn bản</span>
+        </button>
+
+        <button class="sider-menu-item" data-nav="aidub" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8" />
+          </svg>
+          <span data-i18n="nav_aidub">Lồng tiếng AI</span>
+        </button>
+
+        <button class="sider-menu-item" data-nav="audio" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+          <span data-i18n="nav_audio">Âm thanh</span>
+        </button>
+
+        <button class="sider-menu-item" data-nav="effects" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" />
+          </svg>
+          <span data-i18n="nav_effects">Hiệu ứng</span>
+        </button>
+
+        <button class="sider-menu-item" data-nav="transitions" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="5" width="7" height="14" rx="2" />
+            <rect x="14" y="5" width="7" height="14" rx="2" />
+            <path d="m10 9 4 3-4 3V9Z" />
+          </svg>
+          <span data-i18n="nav_transitions">Chuyển cảnh</span>
+        </button>
+
+        <button class="sider-menu-item" data-nav="filters" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="9" r="5" />
+            <circle cx="8.5" cy="15" r="5" />
+            <circle cx="15.5" cy="15" r="5" />
+          </svg>
+          <span data-i18n="nav_filters">Bộ lọc màu</span>
+        </button>
+      </nav>
+
+      <!-- Ngăn Tài Nguyên Trái -->
+      <aside class="workbench-sider-menu-panel-container">
+        <div class="drawer-header">
+          <span id="drawer-title" class="drawer-title">Kho Đa Phương Tiện</span>
+          <span class="code-pill">Lavender</span>
+        </div>
+        <div id="drawer-body" class="drawer-body"></div>
+      </aside>
+
+      <!-- Màn Hình Xem Trước Trung Tâm -->
+      <main class="player-container-jKBizw">
+        <div class="player-top-bar">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:800; font-size:13px;" data-i18n="preview_title">Khung xem trước</span>
+            <span style="font-size:11px; color:var(--ConstTextInverse4);" data-i18n="preview_hint">(Kéo thả tệp hoặc di chuyển chữ trực tiếp)</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="select-aspect-ratio" style="font-weight:700; color:var(--ConstTextInverse3);" data-i18n="ratio_label">Khung hình:</label>
+            <select id="select-aspect-ratio" class="lv-select">
+              <option value="16:9" selected>16:9 (Ngang YouTube)</option>
+              <option value="9:16">9:16 (Dọc TikTok / Shorts)</option>
+              <option value="1:1">1:1 (Vuông Instagram)</option>
+              <option value="4:3">4:3 (Cổ điển)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="canvas-stage-wrap" id="canvas-stage-wrap">
+          <canvas id="preview-canvas" width="1280" height="720"></canvas>
+          <div id="preview-empty-overlay" class="preview-empty-overlay">
+            <div class="preview-empty-icon">🎬</div>
+            <div style="font-size:15px;font-weight:800;">Chưa có video hoặc hình ảnh</div>
+            <div style="font-size:12px;opacity:0.78;max-width:300px;line-height:1.5;">
+              Kéo thả tệp MP4, MOV, ảnh PNG/JPG, nhạc MP3 hoặc phụ đề .SRT vào đây để bắt đầu dựng ngay.
+            </div>
+            <button id="btn-preview-upload" class="export-video-btn" style="margin-top:4px;">
+              <span>+</span>
+              <span>Tải tệp từ máy lên</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="player-bottom-bar">
+          <div class="player-time-readout">
+            <span id="timecode-current" class="player-time-current">00:00.00</span>
+            <span style="color:var(--ConstTextInverse4);">/</span>
+            <span id="timecode-total" class="player-time-total">00:00.00</span>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px; font-size:11px; font-weight:600; color:var(--ConstTextInverse3);">
+            <span>⌨️ Space (Phát) • B (Cắt đôi) • Del (Xóa)</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bảng Thuộc Tính Phải -->
+      <aside class="attribute-panel-container">
+        <div class="inspector-tabs">
+          <button class="inspector-tab active" data-tab="basic" data-i18n="tab_basic">Cơ bản</button>
+          <button class="inspector-tab" data-tab="adjust" data-i18n="tab_adjust">Chỉnh màu</button>
+          <button class="inspector-tab" data-tab="text" data-i18n="tab_text">Chữ &amp; Phụ đề</button>
+          <button class="inspector-tab" data-tab="audio" data-i18n="tab_audio">Âm thanh</button>
+        </div>
+        <div id="inspector-body" class="inspector-body"></div>
+      </aside>
+    </div>
+
+    <!-- 2.3 BÀN DỰNG ĐA KÊNH BÊN DƯỚI -->
+    <section class="timeline-container-zxnHwJ" aria-label="Bàn dựng phim đa kênh">
+      <div class="timeline-tools">
+        <div class="timeline-tools-left">
+          <button id="btn-split" class="lv-btn" title="Cắt đôi Clip tại vị trí Playhead (Phím tắt: B)">
+            <span>✂️</span>
+            <span data-i18n="btn_split">Cắt đôi (B)</span>
+          </button>
+          <button id="btn-duplicate" class="lv-btn" title="Nhân bản Clip đang chọn">
+            <span>⧉</span>
+            <span data-i18n="btn_duplicate">Nhân bản</span>
+          </button>
+          <button id="btn-delete" class="lv-btn" title="Xóa Clip đang chọn (Phím tắt: Delete)">
+            <span>🗑️</span>
+            <span data-i18n="btn_delete">Xóa</span>
+          </button>
+          <div class="tool-divider"></div>
+          <button id="btn-add-marker" class="lv-btn" title="Đánh dấu mốc thời gian tại Playhead">
+            <span>🚩</span>
+            <span data-i18n="btn_marker">Đánh dấu</span>
+          </button>
+        </div>
+
+        <div class="timeline-tools-center">
+          <button id="btn-skip-start" class="lv-btn lv-btn-icon" title="Về đầu video (00:00)">⏮</button>
+          <button id="btn-step-back" class="lv-btn lv-btn-icon" title="Lùi 1 khung hình">⏪</button>
+          <button
+            id="btn-play-toggle"
+            class="export-video-btn"
+            style="width:38px; height:38px; padding:0; justify-content:center; border-radius:50%; font-size:14px;"
+            title="Phát / Tạm dừng (Space)"
+          >
+            ▶
+          </button>
+          <button id="btn-step-fwd" class="lv-btn lv-btn-icon" title="Tiến 1 khung hình">⏩</button>
+        </div>
+
+        <div class="timeline-tools-right">
+          <span style="font-size:11.5px; font-weight:700; color:var(--ConstTextInverse3);" data-i18n="zoom_label">Thu phóng</span>
+          <button id="btn-zoom-out" class="lv-btn lv-btn-icon" title="Thu nhỏ Timeline">−</button>
+          <input
+            id="timeline-zoom-slider"
+            type="range"
+            min="15"
+            max="120"
+            value="42"
+            style="width:100px; accent-color:var(--lv-cyan); cursor:pointer;"
+            aria-label="Thu phóng Timeline"
+          />
+          <button id="btn-zoom-in" class="lv-btn lv-btn-icon" title="Phóng to Timeline">+</button>
+        </div>
+      </div>
+
+      <div class="timeline-body-wrap">
+        <div class="timeline-track-headers">
+          <div class="ruler-corner" data-i18n="tracks_header">KÊNH DỰNG (5)</div>
+          <div id="timeline-track-headers-list"></div>
+        </div>
+
+        <div class="timeline-scroll-wrap">
+          <div id="timeline-stage-inner" class="timeline-stage-inner">
+            <canvas id="zoom-axis-canvas" height="28"></canvas>
+            <div id="timeline-tracks-lanes" class="timeline-tracks-lanes"></div>
+            <div id="timeline-playhead" class="timeline-playhead" style="left:0px;">
+              <div class="playhead-cap" title="Kéo để tua thời gian"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= HỘP THOẠI XUẤT VIDEO ================= -->
+  <div id="export-modal" class="capcut-modal-backdrop hidden">
+    <div class="capcut-modal">
+      <div class="modal-header">
+        <span>⬆ Xuất Video</span>
+        <button id="btn-close-export-modal" class="lv-btn lv-btn-icon">✕</button>
+      </div>
+
+      <div class="prop-group">
+        <div class="prop-row">
+          <span class="prop-label">Định dạng</span>
+          <span class="code-pill">WebM (VP9 / VP8 6Mbps)</span>
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">Tốc độ khung</span>
+          <span class="code-pill">30 FPS</span>
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">Bao gồm</span>
+          <span style="font-size:11.5px; font-weight:700;">Video + Màu LUT + Hiệu ứng FX + Phụ đề</span>
+        </div>
+      </div>
+
+      <div class="prop-group">
+        <div id="export-progress-status" style="font-size:12px; font-weight:600; color:var(--ConstTextInverse2);">
+          Sẵn sàng kết xuất video trực tiếp từ Canvas...
+        </div>
+        <div style="width:100%; height:10px; background:var(--BGCard); border-radius:999px; overflow:hidden; border:1px solid var(--ConstLineInverse2);">
+          <div id="export-progress-bar" style="width:0%; height:100%; background:var(--pill-dark-bg); transition:width 0.1s;"></div>
+        </div>
+      </div>
+
+      <button id="btn-confirm-export" class="export-video-btn" style="width:100%; justify-content:center; height:40px;">
+        🚀 Bắt đầu Kết xuất &amp; Tải xuống (.webm)
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= THÔNG BÁO TOAST ================= -->
+  <div
+    id="capcut-toast"
+    style="
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 10px);
+      background: linear-gradient(135deg, #6c5ce7 0%, #c084fc 55%, #f472b6 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 30px rgba(108, 92, 231, 0.32);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    "
+  ></div>
+
+  <!-- Scripts -->
+  <script src="capcut/js/presets.js"></script>
+  <script src="capcut/js/srt_parser.js"></script>
+  <script src="capcut/js/compositor.js"></script>
+  <script src="capcut/js/app.js"></script>
+</body>
+</html>
